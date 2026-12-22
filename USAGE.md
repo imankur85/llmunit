@@ -244,3 +244,35 @@ method of that class, and `loadIfAbsent` reads the golden file once per store.
 - `passRate` (default `1.0`) — the fraction of trials that must pass (threshold `passRate * trials`, rounded up).
 
 Example: `@LLMTest(trials = 5, passRate = 0.8)` requires at least 4 of 5 trials to pass. Use this when your system or your judge is inherently non-deterministic.
+
+## Judge model (Decision preferred)
+
+All evaluators accept an `LLMJudge` (recommended) or a `ChatClient.Builder`.
+
+Decision models are the preferred judge backend for evals: they are fast, cheap, and return typed probabilities (a natural fit for pass/fail + scoring). System One is supported via Spring AI's `SystemOneDecisionModel`.
+
+```java
+@Autowired LLMJudge judge; // auto-configured
+
+assertThatLLM(answer)
+    .withQuery(query)
+    .passesEval(new RelevanceEval(judge))
+    .passesEval(new ToxicityEval(judge));
+```
+
+Backend selection (`LLMUnitJudgeAutoConfiguration`):
+- `llmunit.judge.backend=decision|chat` forces a backend (optional).
+- Otherwise a `DecisionModel` bean is preferred when present; falls back to `ChatClient.Builder`.
+- For chat backend, `llmunit.judge.model` optionally overrides the chat judge model.
+
+System One example (Spring AI config; llmunit auto-uses the DecisionModel):
+```properties
+spring.ai.model.decision=systemone
+spring.ai.systemone.decision.model=jev-latest
+# spring.ai.systemone.api-key=...
+# for Ollama/Laya/llmman set an explicit model name and a non-empty api key as required
+```
+
+Notes:
+- Decision probabilities are model/question dependent; calibrate thresholds on real data (default 0.5).
+- Use a chat judge when an evaluation needs multi-step reasoning or a written explanation.
