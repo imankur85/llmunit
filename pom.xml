@@ -6,11 +6,32 @@
 
   <groupId>io.llmunit</groupId>
   <artifactId>llmunit</artifactId>
-  <version>1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
 
   <name>llmunit</name>
-  <!-- FIXME change it to the project's website -->
-  <url>http://www.llmunit.com</url>
+  <description>A Java library for unit testing LLMs, built on JUnit Jupiter and Spring AI.</description>
+  <url>https://github.com/imankur85/llmunit</url>
+
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <id>imankur85</id>
+      <name>Ankur Jain</name>
+      <url>https://github.com/imankur85</url>
+    </developer>
+  </developers>
+
+  <scm>
+    <connection>scm:git:git://github.com/imankur85/llmunit.git</connection>
+    <developerConnection>scm:git:ssh://github.com:imankur85/llmunit.git</developerConnection>
+    <url>https://github.com/imankur85/llmunit</url>
+  </scm>
 
 	<properties>
 		<java.version>21</java.version>
@@ -89,6 +110,14 @@
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
           <version>3.5.4</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-source-plugin</artifactId>
+          <version>3.3.1</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-javadoc-plugin</artifactId>
+          <version>3.11.2</version>
         </plugin>
       </plugins>
     </pluginManagement>

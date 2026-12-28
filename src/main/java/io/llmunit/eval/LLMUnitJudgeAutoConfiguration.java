@@ -4,9 +4,12 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.decision.DecisionModel;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.AnyNestedCondition;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.core.env.Environment;
 
 /**
@@ -29,6 +32,7 @@ public class LLMUnitJudgeAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
+    @Conditional(AnyJudgeBackendPresent.class)
     public LLMJudge llmJudge(ObjectProvider<DecisionModel> decisionModels,
             ObjectProvider<ChatClient.Builder> chatBuilders, Environment environment) {
         String backend = environment.getProperty(LLMJudge.BACKEND_PROPERTY);
@@ -70,7 +74,8 @@ public class LLMUnitJudgeAutoConfiguration {
     }
 
     private static DecisionModel uniqueDecisionModel(ObjectProvider<DecisionModel> models) {
-        if (models.getIfAvailable() == null) {
+        long count = models.stream().count();
+        if (count == 0) {
             return null;
         }
         DecisionModel unique = models.getIfUnique();
@@ -82,7 +87,8 @@ public class LLMUnitJudgeAutoConfiguration {
     }
 
     private static ChatClient.Builder uniqueChatBuilder(ObjectProvider<ChatClient.Builder> builders) {
-        if (builders.getIfAvailable() == null) {
+        long count = builders.stream().count();
+        if (count == 0) {
             return null;
         }
         ChatClient.Builder unique = builders.getIfUnique();
@@ -91,5 +97,20 @@ public class LLMUnitJudgeAutoConfiguration {
                 "llmunit: found multiple ChatClient.Builder beans; define exactly one or mark one @Primary");
         }
         return unique;
+    }
+
+    static final class AnyJudgeBackendPresent extends AnyNestedCondition {
+
+        AnyJudgeBackendPresent() {
+            super(ConfigurationPhase.REGISTER_BEAN);
+        }
+
+        @ConditionalOnBean(DecisionModel.class)
+        static class DecisionModelPresent {
+        }
+
+        @ConditionalOnBean(ChatClient.Builder.class)
+        static class ChatClientBuilderPresent {
+        }
     }
 }
