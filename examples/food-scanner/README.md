@@ -57,6 +57,8 @@ mvn test
 - The judge here is a `DummyChatModel` so the example runs offline with no API keys. To judge
   real output, add a Spring AI provider starter and configure it (see
   `src/main/resources/application.properties`), then switch to `FactCheckingEval`/`RelevanceEval`.
+- To inspect judge prompts and responses during test runs, enable
+  `logging.level.io.llmunit.eval=DEBUG` in `src/main/resources/application.properties`.
 
 ## Offline (CI) mode
 

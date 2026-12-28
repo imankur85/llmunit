@@ -12,7 +12,7 @@ An evaluator maps an `EvalInput` (query, output, context) to an `EvalResult` (pa
 
 ## Prerequisites
 
-`llmunit` requires Java 21+, Maven, and (for the Spring AI evals) Spring AI 2.0.0.
+`llmunit` requires Java 21+, Maven, and (for the Spring AI evals) Spring AI 2.1.1.
 
 The library is split into a Spring-free core (`io.llmunit.core`) and a Spring AI bridge
 (`io.llmunit.eval`). The core — `Eval`, `EvalInput`, `EvalResult`, `LLMAssert`, and the
@@ -161,6 +161,12 @@ no
 query: a cleaner alternative to Coca Cola
 output: Coca Cola is sugar free.
 context: Coca Cola is a cola soft drink with high sugar content.
+```
+
+To log the same judge prompt, response, and evaluation details during passing runs as well, enable `DEBUG` logging for `io.llmunit.eval`:
+
+```properties
+logging.level.io.llmunit.eval=DEBUG
 ```
 
 ## Offline (record/replay) mode

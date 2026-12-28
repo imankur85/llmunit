@@ -5,6 +5,8 @@ import io.llmunit.core.EvalInput;
 import io.llmunit.core.EvalResult;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.evaluation.EvaluationRequest;
 import org.springframework.ai.evaluation.EvaluationResponse;
@@ -21,6 +23,8 @@ import org.springframework.ai.evaluation.Evaluator;
  * @see <a href="https://docs.spring.io/spring-ai/docs/2.0.0/api/org/springframework/ai/evaluation/EvaluationResponse.html">EvaluationResponse</a>
  */
 public abstract class SpringAIEval implements Eval {
+
+    private static final Logger log = LoggerFactory.getLogger(SpringAIEval.class);
 
     static final String JUDGE_REQUEST = "llmunit.judgeRequest";
     static final String JUDGE_RESPONSE = "llmunit.judgeResponse";
@@ -49,7 +53,11 @@ public abstract class SpringAIEval implements Eval {
     public EvalResult evaluate(EvalInput input) {
         EvaluationRequest request = new EvaluationRequest(input.query(), toDocuments(input.context()), input.output());
         EvaluationResponse response = evaluator.evaluate(request);
-        return new EvalResult(name(), response.getScore(), threshold(), evaluationDetails(request, response));
+        String details = evaluationDetails(request, response);
+        if (log.isDebugEnabled()) {
+            log.debug("{}", details);
+        }
+        return new EvalResult(name(), response.getScore(), threshold(), details);
     }
 
     static Map<String, Object> judgeExchange(String request, String response) {

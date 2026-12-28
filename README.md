@@ -19,7 +19,7 @@ An [evaluator](https://github.com/imankur85/llmunit/blob/main/USAGE.md#evaluator
   - Also supports chat-model judges (`ChatClient.Builder`) for cases that need reasoning/explanations.
   - All evals accept an `LLMJudge` (recommended) or a `ChatClient.Builder`.
 - Failed evals report the judge request/response (or decision question/probabilities) plus the query, output, and context,
-  so a failing test says why instead of just failing.
+  so a failing test says why instead of just failing. Enable `logging.level.io.llmunit.eval=DEBUG` to log them on every evaluation.
 - Backend selection is config-only via the Spring Boot auto-configured `LLMJudge`: decision model is preferred when available, chat is the fallback.
   Set `llmunit.judge.backend=decision|chat` to force a backend; `llmunit.judge.model` optionally overrides the chat judge model.
 - Core is decoupled from Spring: `io.llmunit.core` (eval contract, record/replay store, assertions)

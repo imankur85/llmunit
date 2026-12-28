@@ -6,7 +6,7 @@ Guidance for AI agents working in this repository.
 
 `llmunit` is a Java library for unit testing LLMs, built on JUnit Jupiter and Spring AI. The full spec lives in `PRODUCT.md`; docs for the current code are in `README.md` and `USAGE.md`.
 
-- Java 21, Maven build (`pom.xml`), Spring AI BOM 2.0.0, JUnit Jupiter API 6.1.1.
+- Java 21, Maven build (`pom.xml`), Spring AI BOM 2.1.1, JUnit Jupiter API 6.1.1.
 - Package root: `io.llmunit`.
 - The library is split into a **Spring-free core** (`io.llmunit.core`) and a **Spring AI bridge**
   (`io.llmunit.eval`). Only `io.llmunit.eval` may import `org.springframework.*`. Core classes must
@@ -68,7 +68,7 @@ mvn clean install
   score, so higher is always better.
 - `assert` is a Java keyword — the assertion class is `io.llmunit.core.LLMAssert` (NOT an `assert` package).
 
-## Key API facts (Spring AI 2.0.0)
+## Key API facts (Spring AI 2.1.1)
 
 - Maven must declare the jupiter-api transitives explicitly:
   `opentest4j` and `junit-platform-commons` (both `provided`), plus `junit-jupiter-engine` (`test`).
@@ -102,7 +102,7 @@ mvn clean install
   JSON), `LLMAssert` (the fluent `assertThatLLM(...)` chain).
 - `eval/` — the only Spring AI bridge, hosting every eval + its Spring `Evaluator` wiring:
   `SpringAIEval` (implements `Eval`, wraps an `Evaluator`, static `toDocuments(List<String>)`/`toTexts(...)`,
-  adds failure diagnostics), `VerdictJudgeEvaluator` + `RelevanceEval`/`FactCheckingEval`
+  adds failure diagnostics, logs `details` at SLF4J `DEBUG`), `VerdictJudgeEvaluator` + `RelevanceEval`/`FactCheckingEval`
   (judge verdict evals that keep the exchange in feedback), `ViolationEvaluator` + the guardrail
   metrics `ToxicityEval`, `PromptInjectionEval`, `BiasEval`. All take a `ChatClient.Builder`.
   `LLMJudge` (optional judge-model override) and `LLMUnitJudgeAutoConfiguration` also live here.
