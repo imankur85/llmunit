@@ -3,6 +3,8 @@ package io.llmunit.eval;
 import io.llmunit.core.Eval;
 import io.llmunit.core.EvalInput;
 import io.llmunit.core.EvalResult;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.decision.DecisionModel;
 import org.springframework.ai.decision.DecisionPrompt;
 import org.springframework.ai.decision.DecisionResponse;
@@ -18,6 +20,8 @@ import org.springframework.ai.decision.question.YesNoQuestion;
  * evals when an {@link LLMJudge} is backed by a DecisionModel (preferred).
  */
 final class DecisionModelEval implements Eval {
+
+    private static final Logger log = LoggerFactory.getLogger(DecisionModelEval.class);
 
     static final String QUESTION_NAME = "verdict";
 
@@ -113,7 +117,11 @@ final class DecisionModelEval implements Eval {
         sb.append(line).append("query: ").append(text(input.query()));
         sb.append(line).append("output: ").append(text(input.output()));
         sb.append(line).append("context: ").append(input.context());
-        return sb.toString();
+        String result = sb.toString();
+        if (log.isDebugEnabled()) {
+            log.debug("{}", result);
+        }
+        return result;
     }
 
     static String renderInput(EvalInput input) {
